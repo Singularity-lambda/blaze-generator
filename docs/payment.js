@@ -14,8 +14,8 @@ async function api(route,method='GET',value){
 async function load(){const s=await api('status');show('auth',false);show('account',true);show('admin',!!s.isAdmin);
   $('status').textContent=s.phase==='not_started'?'Free trial has not started. It begins when you first use Observer in the app.':s.phase==='trial'?`Free trial until ${formatDate(s.trialEndsAt)}`:s.phase==='paid'?`Paid through ${formatDate(s.paidThrough)}`:'Observer access has expired.';
   const pending=(s.paymentRequests||[]).some(x=>x.status==='pending');
-  $('paid').disabled=!!(pending||s.observerAllowed);
-  $('request-status').textContent=pending?'Your payment report is waiting for admin review.':s.observerAllowed?'Payment reports open after access expires.':'After transferring, press the button to request approval.';
+  $('paid').disabled=!!(pending||s.phase!=='expired');
+  $('request-status').textContent=pending?'Your payment report is waiting for admin review.':s.phase==='not_started'?'Begin your free trial in the desktop app before paying.':s.observerAllowed?'Payment reports open after access expires.':'After transferring, press the button to request approval.';
   if(s.isAdmin)await loadAdmin();}
 async function loadAdmin(){const data=await api('admin/list'),accounts=new Map(data.accounts.map(x=>[x.user_id,x])),queue=$('queue');queue.replaceChildren();const pending=data.requests.filter(x=>x.status==='pending');
   for(const item of pending){const section=document.createElement('section');section.className='request';const email=document.createElement('strong');email.textContent=accounts.get(item.user_id)?.email||item.user_id;section.append(email);
